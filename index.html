@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>纯净游戏服务器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        .container {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* 主背景：深空渐变流动 */
+        .bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0d1120, #141c32, #1b2747, #0f1724);
+            background-size: 400% 400%;
+            animation: bgMove 20s ease infinite;
+            z-index: 0;
+        }
+
+        /* 星云光效 */
+        .nebula {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(79, 195, 247, 0.1), transparent 60%),
+                        radial-gradient(circle at 10% 90%, rgba(255, 204, 128, 0.08), transparent 40%);
+            z-index: 1;
+            opacity: 0.5;
+        }
+
+        /* 星星闪烁 */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+                radial-gradient(2px 2px at 40px 70px, #fff, transparent),
+                radial-gradient(1px 1px at 50px 160px, #ddd, transparent),
+                radial-gradient(2px 2px at 90px 40px, #fff, transparent),
+                radial-gradient(2px 2px at 130px 80px, #fff, transparent);
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: starsTwinkle 4s linear infinite;
+            z-index: 2;
+            opacity: 0.5;
+        }
+
+        /* 流星 */
+        .meteor {
+            position: absolute;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, #fff, transparent);
+            top: 20%;
+            left: -100px;
+            opacity: 0;
+            animation: meteor 8s linear infinite;
+            z-index: 1;
+        }
+        .meteor2 {
+            top: 50%;
+            left: -100px;
+            animation-delay: 3s;
+        }
+
+        /* 超级星球 1（带光环） */
+        .planet1 {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(circle at 35% 35%, #6fd2f7, #2a93d5, #02579d);
+            border-radius: 50%;
+            top: 10%;
+            left: 8%;
+            box-shadow: 0 0 50px #4fc3f799, 0 0 100px #4fc3f744;
+            animation: planetRotate 30s linear infinite;
+            z-index: 3;
+        }
+        .planet1::after {
+            content: '';
+            position: absolute;
+            width: 220px;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(15deg);
+            box-shadow: 0 0 15px rgba(255,255,255,0.3);
+        }
+
+        .planet2 {
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            /* 多层渐变：地表 + 山脉 + 云层 + 高光 */
+            background:
+                radial-gradient(circle at 35% 30%, rgba(255,255,255,0.15) 1px, transparent 8px),
+                radial-gradient(circle at 45% 60%, rgba(255,255,255,0.1) 1px, transparent 6px),
+                radial-gradient(circle at 40% 40%, #ffd07d, #ffb347, #f7921e, #e67e00);
+            border-radius: 50%;
+            bottom: 10%;
+            right: 5%;
+            /* 超强光晕 */
+            box-shadow: 
+                0 0 15px rgba(255, 193, 7, 0.5),
+                0 0 40px rgba(255, 152, 0, 0.4),
+                0 0 80px rgba(255, 110, 0, 0.2);
+            animation: planetRotate 24s linear infinite reverse;
+            z-index: 3;
+        }
+
+        /* 星球 3 */
+        .planet3 {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 35% 35%, #e2a9f7, #ab5fd7, #7b1fa2);
+            border-radius: 50%;
+            top: 28%;
+            right: 12%;
+            box-shadow: 0 0 30px #ce93d888;
+            animation: planetRotate 19s linear infinite;
+            z-index: 3;
+        }
+
+        @keyframes bgMove {
+            0% { background-position: 0 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0 50%; }
+        }
+        @keyframes starsTwinkle {
+            0%,100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+        @keyframes planetRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes meteor {
+            0% { transform: translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 0; }
+            100% { transform: translateX(1500px); }
+        }
+
+        /* 主卡片 */
+        .card {
+            position: relative;
+            z-index: 10;
+            background: rgba(18, 24, 40, 0.85);
+            backdrop-filter: blur(15px);
+            padding: 70px 50px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 190, 255, 0.2), 0 10px 40px rgba(0,0,0,0.5);
+            text-align: center;
+            border: 1px solid rgba(0, 190, 255, 0.25);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .title {
+            font-size: 32px;
+            color: #00d2ff;
+            margin-bottom: 16px;
+            font-weight: bold;
+            text-shadow: 0 0 15px rgba(0,210,255,0.5);
+        }
+
+        .desc {
+            color: rgba(255,255,255,0.8);
+            font-size: 17px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .group {
+            font-size: 28px;
+            color: #ffdf40;
+            font-weight: bold;
+            padding: 20px 30px;
+            background: rgba(255, 223, 64, 0.1);
+            border: 1px solid rgba(255,223,64,0.4);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            user-select: none;
+            display: inline-block;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(255,223,64,0.4);
+        }
+
+        .group:hover {
+            transform: translateY(-10px) scale(1.05);
+            background: rgba(255, 223, 64, 0.18);
+            border-color: rgba(255,223,64,0.7);
+            box-shadow: 0 12px 35px rgba(255,223,64,0.3);
+        }
+
+        .tip {
+            color: #2EE864;
+            font-size: 16px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            text-shadow: 0 0 8px rgba(46,232,100,0.4);
+        }
+        .tip.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="bg"></div>
+        <div class="nebula"></div>
+        <div class="stars"></div>
+        <div class="meteor"></div>
+        <div class="meteor2"></div>
+
+        <div class="planet1"></div>
+        <div class="planet2"></div>
+        <div class="planet3"></div>
+
+        <div class="card">
+            <div class="title">纯净游戏服务器</div>
+            <div class="desc">加入官方QQ群，即可获取服务器IP与最新资讯</div>
+            <div class="group" id="group">QQ群号：383707065</div>
+            <div class="tip" id="tip">✅ 复制成功！</div>
+        </div>
+    </div>
+
+    <script>
+        const group = document.getElementById('group');
+        const tip = document.getElementById('tip');
+
+        group.addEventListener('click', () => {
+            const num = group.innerText.replace(/[^0-9]/g, '');
+            navigator.clipboard.writeText(num).then(() => {
+                tip.classList.add('show');
+                setTimeout(() => tip.classList.remove('show'), 2600);
+            });
+        });
+    </script>
+</body>
+</html>
